@@ -26,7 +26,7 @@ ARG LIDARR_COMMIT=b5617751d50f773bb988d65f4eaf1c192250c82d
 # manager, and its nonroot user 65532. The app is built framework-dependent,
 # so a rebuild of this image patches the runtime. CI verifies its signature
 # by Docker before anything is built, as it does every stage's image below.
-ARG RUNTIME_IMAGE=dhi.io/aspnetcore:10.0.15-debian13@sha256:42d16f3607c75121f0b2316c94eb8dbaba3a7d63d87b6a3ca7246d7264eaac17
+ARG RUNTIME_IMAGE=dhi.io/aspnetcore:10.0.15-debian13@sha256:7cc359c86b1760f3bdb6e40df188ac62d5b403527fa5a826438d102bf5d5ca01
 
 # The same image as the frontend's, which ships git and CA certificates.
 FROM dhi.io/node:26.14.0-debian13-dev@sha256:16766375b9d473df999760ff730a4fa327152bf2daf9bb874fc9b6eaa2a1fe66 AS fetch
@@ -66,7 +66,7 @@ RUN yarn install --frozen-lockfile --ignore-scripts --network-timeout 120000 \
     && yarn run build --env production
 
 # The backend, framework-dependent for this stage's own architecture.
-FROM dhi.io/dotnet:10.0.404-sdk-debian13@sha256:19e972837ae5d0e55a9c4eb677f6b20382719900f7de85acaa83d0b243dbbef5 AS backend
+FROM dhi.io/dotnet:10.0.405-sdk-debian13@sha256:833e907cecad598e777acdf2843a3d231930db4e98b9413b736aea1c09582fc1 AS backend
 ARG LIDARR_VERSION
 ARG TARGETARCH
 # Upstream keeps no lock file, and pins every package by an exact version
