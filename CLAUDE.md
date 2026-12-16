@@ -225,16 +225,21 @@ breaking change.
   (renovate-config's `:app`), Lidarr's nightlies as they come, and the
   digest of the ffmpeg carrier, `ghcr.io/divbast/ffmpeg:lidarr`, which
   divbast/native-tools publishes, with no release-age hold, as divbast's
-  own packages have none. **Each green update joins main's merge queue**, which tests it on top of main and merges it with a squash, which GitHub signs, while the repository variable `LIDARR_AUTOMERGE` is `enabled`; any other value stops queueing from the next run. Renovate rebases an open update only when it conflicts with main, and a PR that fails in the queue is marked red until its next commit. A new major of
-  divbast/ci, and a raise of `go.mod`'s `go` line, wait for approval on the
-  Dependency Dashboard first, and the stable watch's PR never merges
-  itself. **A merge never publishes.** `build.yml`'s daily run is the
-  publishing slot, through divbast/ci's `app-publish.yml`, and a manual run
-  of `build` publishes at once. `.github/workflows/stall.yml`, through
-  divbast/ci's `stall.yml`, fails each day that updates have stopped
-  flowing: a Renovate PR stuck, Renovate silent, a dependency Renovate
-  could not look up, Azure's build list among them, or a daily slot that
-  should have published and did not
+  own packages have none. **Each green update joins main's merge queue**,
+  which tests it on top of main and merges it with a squash, which GitHub
+  signs, while the repository variable `LIDARR_AUTOMERGE` is `enabled`; any
+  other value stops queueing from the next run. Renovate rebases an open
+  update only when it conflicts with main, and a PR that fails in the queue
+  is marked red until its next commit. A new major of divbast/ci, and a
+  raise of `go.mod`'s `go` line, wait for approval on the Dependency
+  Dashboard first, and the stable watch's PR never merges itself. **A merge
+  never publishes.** `build.yml`'s daily run is the publishing slot,
+  through divbast/ci's `app-publish.yml`, and a manual run of `build`
+  publishes at once. `.github/workflows/stall.yml`, through divbast/ci's
+  `stall.yml`, fails each day that updates have stopped flowing: a Renovate
+  PR stuck, Renovate silent, a dependency Renovate could not look up,
+  Azure's build list among them, or a daily slot that should have published
+  and did not
 - **The publish job publishes for real.** `build.yml` calls
   `app-publish.yml` with `image: ghcr.io/divbast/lidarr` and no
   `rehearse`, an input divbast/ci permits only in the template. It tags the

@@ -475,12 +475,13 @@ pass.
 Three workflows, each a short caller of divbast/ci's reusable workflow of
 the same purpose, at one pinned release of it:
 
-- `build.yml` calls `app-check.yml` on every pull request, merge queue run, daily slot
-  and button run: lint, the image built for amd64 and arm64 once every
-  image the Containerfile builds from is verified, the acceptance suite
-  against each under Docker and rootless Podman, and the scan. Its
-  `required` job is the one check `main`'s ruleset requires. From the daily
-  slot and the button, on `main`, it then calls `app-publish.yml`.
+- `build.yml` calls `app-check.yml` on every pull request and in the merge
+  queue, daily slot and button run: lint, the image built for amd64 and
+  arm64 once every image the Containerfile builds from is verified, the
+  acceptance suite against each under Docker and rootless Podman, and the
+  scan. Its `required` job is the one check `main`'s ruleset requires. From
+  the daily slot and the button, on `main`, it then calls
+  `app-publish.yml`.
 - `renovate.yml` runs Renovate, as below.
 - `stall.yml` fails, and GitHub emails you, when a Renovate pull request
   has been open more than 14 days or red or pending for more than a day,
@@ -552,14 +553,13 @@ pull requests Renovate opens here are:
   workflow's pin of it together.
 - The toolchain in `mise.toml` moves by pull requests of its own.
 
-Renovate merges its own pull requests once every check on one has passed,
-while the repository variable `LIDARR_AUTOMERGE` is `enabled`. Three
-kinds first wait for someone to approve them on the Dependency Dashboard:
-a new .NET major, a new major version of divbast/ci, and a raise of
-`go.mod`'s `go` line.
-Any other value of the variable, or none, stops merging from the next run,
-and Renovate goes on opening and rebasing pull requests for a person to
-merge:
+Renovate adds its pull requests to the merge queue once every check on one
+has passed, while the repository variable `LIDARR_AUTOMERGE` is `enabled`.
+Three kinds first wait for someone to approve them on the Dependency
+Dashboard: a new .NET major, a new major version of divbast/ci, and a raise
+of `go.mod`'s `go` line. Any other value of the variable, or none, stops
+queueing from the next run, and Renovate goes on opening and rebasing pull
+requests for a person to merge:
 
     gh variable set LIDARR_AUTOMERGE --body disabled
 
