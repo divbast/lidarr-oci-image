@@ -64,6 +64,7 @@
       "matchDepNames": [
         "Lidarr/Lidarr"
       ],
+      "rebaseWhen": "behind-base-branch",
       "automerge": true
     },
     {
