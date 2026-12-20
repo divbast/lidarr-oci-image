@@ -221,13 +221,12 @@ breaking change.
   `renovate.yml`, as the org's `divbast-renovate` App, managed from
   `divbast/infra`. It moves the DHI images by digest, with a .NET
   SDK or runtime patch in a PR of its own and a .NET major of both in one,
-  held for Dashboard approval
-  (renovate-config's `:app`), Lidarr's nightlies as they come, and the
-  digest of the ffmpeg carrier, `ghcr.io/divbast/ffmpeg:lidarr`, which
-  divbast/native-tools publishes, with no release-age hold, as divbast's
-  own packages have none. **Each green update joins main's merge queue**,
-  which tests it on top of main and merges it with a squash, which GitHub
-  signs, while the repository variable `LIDARR_AUTOMERGE` is `enabled`; any
+  held for Dashboard approval (renovate-config's `:app`), Lidarr's nightlies
+  as they come, and the digest of the ffmpeg carrier,
+  `ghcr.io/divbast/ffmpeg:lidarr`, which divbast/native-tools publishes.
+  **Each green update joins main's merge queue**, which tests it on top of
+  main and merges it with a squash, which GitHub signs, while the repository
+  variable `LIDARR_AUTOMERGE` is `enabled`; any
   other value stops queueing from the next run. Renovate rebases an open
   update only when it conflicts with main, except Lidarr's own update, which
   it also rebases when it falls behind main, because the .NET SDK it needs
