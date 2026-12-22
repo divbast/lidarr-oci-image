@@ -521,7 +521,8 @@ Every input the Containerfile names is pinned: the DHI runtime, and the
 DHI Node, .NET SDK and Go images the stages build on, by digest; Lidarr's
 version and commit, together in two adjacent `ARG`s; and the ffmpeg carrier, by
 digest. The probe is the standard library alone, so `go.mod`
-requires nothing but divbast/ci's harness for its tests.
+requires nothing. The tests are a module of their own, `test/go.mod`,
+which requires divbast/ci's harness.
 
 A pin only moves through a pull request, and
 [Renovate](https://docs.renovatebot.com/) opens those. It runs every
@@ -593,6 +594,10 @@ and this repository's rulesets are all managed from
 - `just lint` runs every lint gate, and needs a running Docker daemon, for
   `docker build --check`.
 - `just ci` runs every gate, the scan included. Run it before committing.
+- The Go code is two modules. The root module is the image's own code and
+  needs nothing from divbast/ci, so Renovate updates it in a clone that has
+  no `.ci`. `test` holds the acceptance suite, which imports divbast/ci's
+  harness from `.ci`, and the other tests under `test/`.
 
 The recipes that call GitHub, pinact's and zizmor's, read a fine-grained
 personal access token from `GITHUB_TOKEN`: divbast/ci's README says which,
