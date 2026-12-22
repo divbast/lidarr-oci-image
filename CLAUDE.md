@@ -424,8 +424,8 @@ breaking change.
   offered only releases GitHub calls stable and of v4 or later, never its
   tags, which also hold Sonarr's and Radarr's, and `TestNoV4StableYet`
   (`test/stable`) fails once it moves, and if the line is lost or
-  doubled. It lives in the Containerfile because the recommended preset
-  ignores every path under `test/`. Its floor, 0.0.0.0, shares no major,
+  doubled. It lives in the Containerfile, beside
+  the pins. Its floor, 0.0.0.0, shares no major,
   minor and patch with the `4.0.0.N` nightlies, since Renovate offers a
   pre-release that shares all three with the current version. The nightly
   and the watch share the group `Lidarr`, with `separateMajorMinor` off so

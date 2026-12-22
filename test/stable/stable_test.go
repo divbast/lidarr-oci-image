@@ -20,8 +20,7 @@ import (
 const none = "0.0.0.0"
 
 // watch finds the Containerfile's line Renovate writes Lidarr's first
-// stable v4 release to. It lives in the Containerfile, beside the pins,
-// because Renovate's recommended preset ignores every path under test/.
+// stable v4 release to. It lives in the Containerfile, beside the pins.
 var watch = regexp.MustCompile(`(?m)^# LIDARR_STABLE_V4=(\S*)$`)
 
 // TestNoV4StableYet fails once Renovate has written a stable v4 release
