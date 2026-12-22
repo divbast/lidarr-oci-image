@@ -4,6 +4,8 @@
     "github>divbast/renovate-config",
     "github>divbast/renovate-config:app"
   ],
+  "description": "ignorePaths replaces the presets' list, since Renovate does not merge the option, so it is that list with test/go.mod added. test/go.mod replaces github.com/divbast/ci with ../.ci, the checkout just setup makes. Renovate's clone has no .ci, so Go cannot load the module there and Renovate leaves it alone.",
+  "ignorePaths": ["**/node_modules/**", "**/bower_components/**", "**/vendor/**", "**/examples/**", "**/__tests__/**", "**/__fixtures__/**", "**/.mise/locks/**", "**/.config/mise/locks/**", "test/go.mod"],
   "customDatasources": {
     "lidarr-nightly": {
       "description": "Lidarr's nightly builds: every build of develop that upstream's CI completes, from Azure DevOps' public build API, the one source that pairs a nightly's version with its commit. Lidarr 4 publishes nothing on GitHub until it is stable. Only CI builds of refs/heads/develop that succeeded are asked for, never a pull request's build, whose numbers come from the same counter, the newest finished first, so the 50 asked for always hold the newest whatever Azure's default order. The transform gives releases alone: each a version, the commit it was built from as its digest, and when it finished. JSONata collapses a one-element list to its element, so the list is built in brackets, and stays a list whatever Azure answers.",
@@ -78,6 +80,17 @@
       "prBodyNotes": [
         "Lidarr has published a stable v4 release, so this pull request stays red, and the nightly line stops here: move the image to stable as CLAUDE.md's 'Moving to stable' says."
       ]
+    },
+    {
+      "description": "The test module builds on ci's harness from .ci, so a new release of ci can need modules of its own there, or newer ones. The pull request that moves ci's pins runs go run ./cmd/divbast-ci-checkout, which puts the new ci into .ci, then go -C test mod tidy, which adds them to test/go.mod and test/go.sum, so just lint's go mod tidy -diff passes. ci's Renovate allows both.",
+      "matchManagers": ["github-actions"],
+      "matchPackageNames": ["divbast/ci"],
+      "postUpgradeTasks": {
+        "commands": ["go run ./cmd/divbast-ci-checkout", "go -C test mod tidy"],
+        "fileFilters": ["test/go.mod", "test/go.sum"],
+        "executionMode": "branch",
+        "installTools": { "golang": {} }
+      }
     }
   ]
 }

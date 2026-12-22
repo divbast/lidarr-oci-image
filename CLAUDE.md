@@ -225,22 +225,21 @@ breaking change.
   as they come, and the digest of the ffmpeg carrier,
   `ghcr.io/divbast/ffmpeg:lidarr`, which divbast/native-tools publishes.
   **Each green update joins main's merge queue**, which tests it on top of
-  main and merges it with a squash, which GitHub signs, while the repository
-  variable `LIDARR_AUTOMERGE` is `enabled`; any
-  other value stops queueing from the next run. Renovate rebases an open
-  update only when it conflicts with main, except Lidarr's own update, which
-  it also rebases when it falls behind main, because the .NET SDK it needs
-  may arrive in another PR first, and a PR that fails in the queue is marked
-  red until its next commit. A new major of divbast/ci, and a
-  raise of `go.mod`'s `go` line, wait for approval on the Dependency
-  Dashboard first, and the stable watch's PR never merges itself. **A merge
-  never publishes.** `build.yml`'s daily run is the publishing slot,
-  through divbast/ci's `app-publish.yml`, and a manual run of `build`
-  publishes at once. `.github/workflows/stall.yml`, through divbast/ci's
-  `stall.yml`, fails each day that updates have stopped flowing: a Renovate
-  PR stuck, Renovate silent, a dependency Renovate could not look up,
-  Azure's build list among them, or a daily slot that should have published
-  and did not
+  main and merges it with a squash, which GitHub signs, while the
+  repository variable `LIDARR_AUTOMERGE` is `enabled`; any other value
+  stops queueing from the next run. Renovate rebases an open update only
+  when it conflicts with main, except Lidarr's own update, which it also
+  rebases when it falls behind main, because the .NET SDK it needs may
+  arrive in another PR first, and a PR that fails in the queue is marked
+  red until its next commit. A new major of divbast/ci, and a raise of
+  `go.mod`'s `go` line, wait for approval on the Dependency Dashboard
+  first, and the stable watch's PR never merges itself. **A merge never
+  publishes.** `build.yml`'s daily run is the publishing slot, through
+  divbast/ci's `app-publish.yml`, and a manual run of `build` publishes at
+  once. `.github/workflows/stall.yml`, through divbast/ci's `stall.yml`,
+  fails each day that updates have stopped flowing: a Renovate PR stuck,
+  Renovate silent, a dependency Renovate could not look up, Azure's build
+  list among them, or a daily slot that should have published and did not
 - **The publish job publishes for real.** `build.yml` calls
   `app-publish.yml` with `image: ghcr.io/divbast/lidarr` and no
   `rehearse`, an input divbast/ci permits only in the template. It tags the
@@ -398,6 +397,15 @@ breaking change.
   import nothing outside the standard library, since the build context
   leaves `.ci/` out, and divbast/ci's `probekit` would put ci code in the
   image
+- **Two Go modules.** The root module is the image's own code and
+  `cmd/divbast-ci-checkout`, and **never imports divbast/ci**, so Renovate,
+  whose clone has no `.ci`, can update it. `test/go.mod` is the module of
+  everything under `test/`, and replaces divbast/ci with `../.ci`; code
+  that imports divbast/ci goes there. `renovate.json` lists `test/go.mod`
+  in `ignorePaths` (the presets' list restated), and after each move of
+  ci's pin runs `go run ./cmd/divbast-ci-checkout` then `go -C test mod
+  tidy`. `cmd/divbast-ci-checkout/main.go` is ci's, byte for byte and so
+  under its BSD-2-Clause, which `just go-lint` checks
 - **`LIDARR_VERSION` and `LIDARR_COMMIT` stay adjacent, in that order.**
   `renovate.json`'s
   nightly manager moves the first two in one PR from the custom datasource
@@ -416,8 +424,8 @@ breaking change.
   offered only releases GitHub calls stable and of v4 or later, never its
   tags, which also hold Sonarr's and Radarr's, and `TestNoV4StableYet`
   (`test/stable`) fails once it moves, and if the line is lost or
-  doubled. It lives in the Containerfile because the recommended preset
-  ignores every path under `test/`. Its floor, 0.0.0.0, shares no major,
+  doubled. It lives in the Containerfile, beside
+  the pins. Its floor, 0.0.0.0, shares no major,
   minor and patch with the `4.0.0.N` nightlies, since Renovate offers a
   pre-release that shares all three with the current version. The nightly
   and the watch share the group `Lidarr`, with `separateMajorMinor` off so
@@ -532,8 +540,8 @@ step needs the user's go-ahead:
     this repository's root: `divbast-pin`, `divbast-verify-images`,
     `divbast-scan`, `divbast-testcount`, `divbast-published-revision`,
     `divbast-publish-decision`, `divbast-stall` and the rest;
-  - the acceptance `harness` and the `contract` suite, which `go.mod`
-    requires through `replace github.com/divbast/ci => ./.ci`;
+  - the acceptance `harness` and the `contract` suite, which
+    `test/go.mod` requires through `replace github.com/divbast/ci => ../.ci`;
   - `go/golangci.yml`, the one golangci-lint configuration, and
     `.github/actionlint.yaml`.
 
@@ -543,7 +551,7 @@ step needs the user's go-ahead:
   refuse workflows that call ci at more than one commit
 - **divbast/renovate-config** holds the presets `renovate.json` extends.
   `renovate.json` adds Lidarr's nightly datasource, its four managers and
-  their rules, and nothing else
+  their rules, and what the test module needs, and nothing else
 - **divbast/infra** holds the org's settings, this repository's rulesets,
   the `divbast-renovate` App, the `renovate` environment and
   `LIDARR_AUTOMERGE`
@@ -557,21 +565,21 @@ step needs the user's go-ahead:
 - `just build` — build the image locally, after `docker login dhi.io`. It
   does not verify the images it builds from; `just ci-tools &&
   .ci/bin/divbast-verify-images` verifies, with cosign from `mise.toml`
-- `just acceptance` — `go test ./test/acceptance/...` against the image
+- `just acceptance` — `go -C test test ./acceptance/...` against the image
   `just build` wrote, under `ENGINE` (docker unless it says podman),
   through `divbast-testcount`, which fails the run unless a test passed and
   none failed or skipped. `just IMAGE=… acceptance` tests another image.
-  `ENGINE=docker IMAGE=localhost/lidarr:dev mise exec -- go test
-  -run TestServes ./test/acceptance/` runs one test. A full run takes
+  `ENGINE=docker IMAGE=localhost/lidarr:dev mise exec -- go -C test
+  test -run TestServes ./acceptance/` runs one test. A full run takes
   about 15 seconds under Docker and 45 under Podman
 - `just test` — build, then the acceptance suite
 - `just lint` — pinact, zizmor, actionlint, ShellCheck and shfmt, the Go
   gates (the compiler, `go vet`, `go fix -diff`, `go mod tidy -diff`,
   `golangci-lint fmt --diff` and `golangci-lint run`), `go-test`, `reuse
   lint`, hadolint and `docker build --check`. `go-test` runs every Go test
-  under the race detector, `test/globaljson`, `test/runtimemajor`,
-  `test/ffmpeg` and `test/stable` among them; the acceptance suite skips
-  there, since `IMAGE` is unset
+  of both modules under the race detector, `test/globaljson`,
+  `test/runtimemajor`, `test/ffmpeg` and `test/stable` among them; the
+  acceptance suite skips there, since `IMAGE` is unset
 - `just archive`, `just scan` — write the image as an OCI archive, then run
   `divbast-scan` over it and the published `:latest`. Needs network access
   to ghcr.io
