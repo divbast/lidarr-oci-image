@@ -26,10 +26,10 @@ ARG LIDARR_COMMIT=f6025269321d67784e22215ec97e108a37d8099c
 # manager, and its nonroot user 65532. The app is built framework-dependent,
 # so a rebuild of this image patches the runtime. CI verifies its signature
 # by Docker before anything is built, as it does every stage's image below.
-ARG RUNTIME_IMAGE=dhi.io/aspnetcore:10.0.16-debian13@sha256:e6e78047cc75887e73e2bf5f46be890244da32f93fff9c5f6bb2afe459f49fd0
+ARG RUNTIME_IMAGE=dhi.io/aspnetcore:10.0.16-debian13@sha256:f013e6c84f7ce6bea09b09dd0fa4b56a2b9ecaa8b73ca04cebf1330a9be104fc
 
 # The same image as the frontend's, which ships git and CA certificates.
-FROM dhi.io/node:26.15.1-debian13-dev@sha256:9032aa1d4b7caaa66d1f5052c2cda64ab16b4cf8d93dd85a21819da13670c0e9 AS fetch
+FROM dhi.io/node:26.15.1-debian13-dev@sha256:4aeed04807df4abdb10e1948b253c7235f4837db468f1abd4e009801fa93d5fe AS fetch
 ARG LIDARR_COMMIT
 # git checks a fetch by commit against its hash. There is no tag to check
 # it against: a nightly has none, and an ancestry check against develop
@@ -59,14 +59,14 @@ RUN set -eux; \
 # yarn.lock through upstream has one way fewer to act. NODE_ENV stays unset
 # for the install, where production would skip the devDependencies webpack
 # is among; --env production is the build's own switch.
-FROM dhi.io/node:26.15.1-debian13-dev@sha256:9032aa1d4b7caaa66d1f5052c2cda64ab16b4cf8d93dd85a21819da13670c0e9 AS frontend
+FROM dhi.io/node:26.15.1-debian13-dev@sha256:4aeed04807df4abdb10e1948b253c7235f4837db468f1abd4e009801fa93d5fe AS frontend
 WORKDIR /src
 COPY --from=fetch /src ./
 RUN yarn install --frozen-lockfile --ignore-scripts --network-timeout 120000 \
     && yarn run build --env production
 
 # The backend, framework-dependent for this stage's own architecture.
-FROM dhi.io/dotnet:10.0.405-sdk-debian13@sha256:a4bc11fd0b0045a7fa33e7ba7136d6d1c725dc45850cbd7a78b25ec6bbfee3c3 AS backend
+FROM dhi.io/dotnet:10.0.405-sdk-debian13@sha256:c2f525dbd3c214ae4820da73b2b01a6227155cffa5815fcbbc74ba1165162e7a AS backend
 ARG LIDARR_VERSION
 ARG TARGETARCH
 # Upstream keeps no lock file, and pins every package by an exact version
@@ -179,7 +179,7 @@ ARG RUNTIME_IMAGE
 RUN /tmp/runtime-major.sh /out/bin "${RUNTIME_IMAGE}"
 
 # The image's health probe, static and on the standard library alone.
-FROM dhi.io/golang:1.27.5-debian13-dev@sha256:88aee0651d28008ac582cc9c9bfe7f4e7fec3229195012ee5b5d92d6a80fd127 AS probe
+FROM dhi.io/golang:1.27.5-debian13-dev@sha256:cba9aa490f8c2782d345dce21890facaf7b3b172058a13f504235a93643dd1bb AS probe
 ARG LIDARR_VERSION
 WORKDIR /src
 # The root module needs nothing from divbast/ci: the acceptance suite,
@@ -197,7 +197,7 @@ RUN CGO_ENABLED=0 GOFLAGS=-mod=readonly GOTOOLCHAIN=local \
 # ships. A new digest of the carrier is checked the same way. The check
 # reads each binary's dynamic section and its encoders, so it runs in the
 # Go -dev image the probe stage already pulls, which has readelf.
-FROM dhi.io/golang:1.27.5-debian13-dev@sha256:88aee0651d28008ac582cc9c9bfe7f4e7fec3229195012ee5b5d92d6a80fd127 AS ffmpeg
+FROM dhi.io/golang:1.27.5-debian13-dev@sha256:cba9aa490f8c2782d345dce21890facaf7b3b172058a13f504235a93643dd1bb AS ffmpeg
 COPY --from=ghcr.io/divbast/ffmpeg:lidarr@sha256:c62d77206fbc7871489411d81732651453cd1eec2823968b0b83e8bebdb0329c --chmod=0755 /bin/ffmpeg /bin/ffprobe /out/
 COPY test/ffmpeg-check.sh /tmp/ffmpeg-check.sh
 # ffmpeg answers as itself, is position-independent and bound at load, has
@@ -213,7 +213,7 @@ RUN /tmp/ffmpeg-check.sh /out
 # scan can match it by. ci's divbast-scan reads the result through the label
 # below. node is the one scripting tool among the stages' images already
 # pinned here.
-FROM dhi.io/node:26.15.1-debian13-dev@sha256:9032aa1d4b7caaa66d1f5052c2cda64ab16b4cf8d93dd85a21819da13670c0e9 AS sbom
+FROM dhi.io/node:26.15.1-debian13-dev@sha256:4aeed04807df4abdb10e1948b253c7235f4837db468f1abd4e009801fa93d5fe AS sbom
 COPY --from=ghcr.io/divbast/ffmpeg:lidarr@sha256:c62d77206fbc7871489411d81732651453cd1eec2823968b0b83e8bebdb0329c /records/sbom.cdx.json /tmp/sbom/ffmpeg.cdx.json
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 RUN install -d /out \
