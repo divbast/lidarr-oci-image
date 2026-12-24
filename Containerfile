@@ -29,7 +29,7 @@ ARG LIDARR_COMMIT=f6025269321d67784e22215ec97e108a37d8099c
 ARG RUNTIME_IMAGE=dhi.io/aspnetcore:10.0.16-debian13@sha256:f013e6c84f7ce6bea09b09dd0fa4b56a2b9ecaa8b73ca04cebf1330a9be104fc
 
 # The same image as the frontend's, which ships git and CA certificates.
-FROM dhi.io/node:26.15.1-debian13-dev@sha256:127ae16843646527958101aaa5d7507d67b6e8168b7f9b6957c5f9a49f736ce5 AS fetch
+FROM dhi.io/node:26.15.1-debian13-dev@sha256:540d3fe6dac2f422c8b7b2d5e18bd802cc4f04360c1c9af5bcd48f43a911baaa AS fetch
 ARG LIDARR_COMMIT
 # git checks a fetch by commit against its hash. There is no tag to check
 # it against: a nightly has none, and an ancestry check against develop
@@ -59,7 +59,7 @@ RUN set -eux; \
 # yarn.lock through upstream has one way fewer to act. NODE_ENV stays unset
 # for the install, where production would skip the devDependencies webpack
 # is among; --env production is the build's own switch.
-FROM dhi.io/node:26.15.1-debian13-dev@sha256:127ae16843646527958101aaa5d7507d67b6e8168b7f9b6957c5f9a49f736ce5 AS frontend
+FROM dhi.io/node:26.15.1-debian13-dev@sha256:540d3fe6dac2f422c8b7b2d5e18bd802cc4f04360c1c9af5bcd48f43a911baaa AS frontend
 WORKDIR /src
 COPY --from=fetch /src ./
 RUN yarn install --frozen-lockfile --ignore-scripts --network-timeout 120000 \
@@ -213,7 +213,7 @@ RUN /tmp/ffmpeg-check.sh /out
 # scan can match it by. ci's divbast-scan reads the result through the label
 # below. node is the one scripting tool among the stages' images already
 # pinned here.
-FROM dhi.io/node:26.15.1-debian13-dev@sha256:127ae16843646527958101aaa5d7507d67b6e8168b7f9b6957c5f9a49f736ce5 AS sbom
+FROM dhi.io/node:26.15.1-debian13-dev@sha256:540d3fe6dac2f422c8b7b2d5e18bd802cc4f04360c1c9af5bcd48f43a911baaa AS sbom
 COPY --from=ghcr.io/divbast/ffmpeg:lidarr@sha256:4336cfd3ecb271650171194519122cee4f119c28f98057a3459241f8bdb72044 /records/sbom.cdx.json /tmp/sbom/ffmpeg.cdx.json
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 RUN install -d /out \
