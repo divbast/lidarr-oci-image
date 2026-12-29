@@ -29,7 +29,7 @@ ARG LIDARR_COMMIT=f6025269321d67784e22215ec97e108a37d8099c
 ARG RUNTIME_IMAGE=dhi.io/aspnetcore:10.0.16-debian13@sha256:4bc778ba424ff3fca2d4ced3a08d6dc0a7b236f0ce836508606b1796cab3c838
 
 # The same image as the frontend's, which ships git and CA certificates.
-FROM dhi.io/node:26.15.1-debian13-dev@sha256:ab82fa9c4424d4371abb93bba8d0683e444c212d1be82bfc2a4302eef123dcf6 AS fetch
+FROM dhi.io/node:26.15.1-debian13-dev@sha256:b2b24f1faa173a7f075eadeba8fb3e5f8e819e092ffbb0cdbbdbe33821259940 AS fetch
 ARG LIDARR_COMMIT
 # git checks a fetch by commit against its hash. There is no tag to check
 # it against: a nightly has none, and an ancestry check against develop
@@ -59,14 +59,14 @@ RUN set -eux; \
 # yarn.lock through upstream has one way fewer to act. NODE_ENV stays unset
 # for the install, where production would skip the devDependencies webpack
 # is among; --env production is the build's own switch.
-FROM dhi.io/node:26.15.1-debian13-dev@sha256:ab82fa9c4424d4371abb93bba8d0683e444c212d1be82bfc2a4302eef123dcf6 AS frontend
+FROM dhi.io/node:26.15.1-debian13-dev@sha256:b2b24f1faa173a7f075eadeba8fb3e5f8e819e092ffbb0cdbbdbe33821259940 AS frontend
 WORKDIR /src
 COPY --from=fetch /src ./
 RUN yarn install --frozen-lockfile --ignore-scripts --network-timeout 120000 \
     && yarn run build --env production
 
 # The backend, framework-dependent for this stage's own architecture.
-FROM dhi.io/dotnet:10.0.405-sdk-debian13@sha256:b168789173fb5fdab4a1ac43a137c4b292a336c3eef56fc7830cf921f97745c9 AS backend
+FROM dhi.io/dotnet:10.0.405-sdk-debian13@sha256:ca7f95773110ac4dbfdc694e5ada8649f8c067dc6a62ba25e21f8bbd77772dd6 AS backend
 ARG LIDARR_VERSION
 ARG TARGETARCH
 # Upstream keeps no lock file, and pins every package by an exact version
@@ -179,7 +179,7 @@ ARG RUNTIME_IMAGE
 RUN /tmp/runtime-major.sh /out/bin "${RUNTIME_IMAGE}"
 
 # The image's health probe, static and on the standard library alone.
-FROM dhi.io/golang:1.27.5-debian13-dev@sha256:066653abb779d33fe2910e0e9694c1c55b0964dc4538d075dfe31c6c73f25b9b AS probe
+FROM dhi.io/golang:1.27.5-debian13-dev@sha256:749cdb355631e632ae7b5eb1fb884a61351a6eec43528bfd742858c9cda1535d AS probe
 ARG LIDARR_VERSION
 WORKDIR /src
 # The root module needs nothing from divbast/ci: the acceptance suite,
@@ -197,7 +197,7 @@ RUN CGO_ENABLED=0 GOFLAGS=-mod=readonly GOTOOLCHAIN=local \
 # ships. A new digest of the carrier is checked the same way. The check
 # reads each binary's dynamic section and its encoders, so it runs in the
 # Go -dev image the probe stage already pulls, which has readelf.
-FROM dhi.io/golang:1.27.5-debian13-dev@sha256:066653abb779d33fe2910e0e9694c1c55b0964dc4538d075dfe31c6c73f25b9b AS ffmpeg
+FROM dhi.io/golang:1.27.5-debian13-dev@sha256:749cdb355631e632ae7b5eb1fb884a61351a6eec43528bfd742858c9cda1535d AS ffmpeg
 COPY --from=ghcr.io/divbast/ffmpeg:lidarr@sha256:78ee61360b544099c2e25e6b8d04e977d1ec713446d191a27023ba1b04f94736 --chmod=0755 /bin/ffmpeg /bin/ffprobe /out/
 COPY test/ffmpeg-check.sh /tmp/ffmpeg-check.sh
 # ffmpeg answers as itself, is position-independent and bound at load, has
@@ -213,7 +213,7 @@ RUN /tmp/ffmpeg-check.sh /out
 # scan can match it by. ci's divbast-scan reads the result through the label
 # below. node is the one scripting tool among the stages' images already
 # pinned here.
-FROM dhi.io/node:26.15.1-debian13-dev@sha256:ab82fa9c4424d4371abb93bba8d0683e444c212d1be82bfc2a4302eef123dcf6 AS sbom
+FROM dhi.io/node:26.15.1-debian13-dev@sha256:b2b24f1faa173a7f075eadeba8fb3e5f8e819e092ffbb0cdbbdbe33821259940 AS sbom
 COPY --from=ghcr.io/divbast/ffmpeg:lidarr@sha256:78ee61360b544099c2e25e6b8d04e977d1ec713446d191a27023ba1b04f94736 /records/sbom.cdx.json /tmp/sbom/ffmpeg.cdx.json
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 RUN install -d /out \
