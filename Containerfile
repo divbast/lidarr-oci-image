@@ -198,7 +198,7 @@ RUN CGO_ENABLED=0 GOFLAGS=-mod=readonly GOTOOLCHAIN=local \
 # reads each binary's dynamic section and its encoders, so it runs in the
 # Go -dev image the probe stage already pulls, which has readelf.
 FROM dhi.io/golang:1.27.5-debian13-dev@sha256:6d6c36cd73b3d39f751174fc4bb75884085d6c69ab8d2f07be4ec571baa4c3eb AS ffmpeg
-COPY --from=ghcr.io/divbast/ffmpeg:lidarr@sha256:fbab807ebb3f290774bc570030e5057276090d733442ca0e4eb5d2950ef110e4 --chmod=0755 /bin/ffmpeg /bin/ffprobe /out/
+COPY --from=ghcr.io/divbast/ffmpeg:lidarr@sha256:5491012f5bd2200de039d65a479726e94f820cd2c7e14dd0f03d0ae7a2a5f48a --chmod=0755 /bin/ffmpeg /bin/ffprobe /out/
 COPY test/ffmpeg-check.sh /tmp/ffmpeg-check.sh
 # ffmpeg answers as itself, is position-independent and bound at load, has
 # the three library encoders, and neither binary needs a shared library the
@@ -214,7 +214,7 @@ RUN /tmp/ffmpeg-check.sh /out
 # below. node is the one scripting tool among the stages' images already
 # pinned here.
 FROM dhi.io/node:26.15.1-debian13-dev@sha256:f5532b97949c9da462b2e3af27ee19d00f31332da17155f5fd7f81d5cd1cb267 AS sbom
-COPY --from=ghcr.io/divbast/ffmpeg:lidarr@sha256:fbab807ebb3f290774bc570030e5057276090d733442ca0e4eb5d2950ef110e4 /records/sbom.cdx.json /tmp/sbom/ffmpeg.cdx.json
+COPY --from=ghcr.io/divbast/ffmpeg:lidarr@sha256:5491012f5bd2200de039d65a479726e94f820cd2c7e14dd0f03d0ae7a2a5f48a /records/sbom.cdx.json /tmp/sbom/ffmpeg.cdx.json
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 RUN install -d /out \
     && node - >/out/sbom.cdx.json <<'EOF'
@@ -257,8 +257,8 @@ COPY --from=probe /out/divbast-lidarr /usr/local/bin/divbast-lidarr
 # image builds, and Renovate moves the digest. FFmpeg's licence and the
 # copyright files of the libraries linked in ship beside them.
 COPY --from=ffmpeg /out/ffmpeg /out/ffprobe /usr/local/bin/
-COPY --from=ghcr.io/divbast/ffmpeg:lidarr@sha256:fbab807ebb3f290774bc570030e5057276090d733442ca0e4eb5d2950ef110e4 /doc/ffmpeg/ /usr/local/share/doc/ffmpeg/
-COPY --from=ghcr.io/divbast/ffmpeg:lidarr@sha256:fbab807ebb3f290774bc570030e5057276090d733442ca0e4eb5d2950ef110e4 /doc/mp3lame/libmp3lame0.copyright /doc/ogg/libogg0.copyright /doc/opus/libopus0.copyright /doc/vorbis/libvorbis0a.copyright /doc/vorbis/libvorbisenc2.copyright /usr/local/share/doc/ffmpeg/
+COPY --from=ghcr.io/divbast/ffmpeg:lidarr@sha256:5491012f5bd2200de039d65a479726e94f820cd2c7e14dd0f03d0ae7a2a5f48a /doc/ffmpeg/ /usr/local/share/doc/ffmpeg/
+COPY --from=ghcr.io/divbast/ffmpeg:lidarr@sha256:5491012f5bd2200de039d65a479726e94f820cd2c7e14dd0f03d0ae7a2a5f48a /doc/mp3lame/libmp3lame0.copyright /doc/ogg/libogg0.copyright /doc/opus/libopus0.copyright /doc/vorbis/libvorbis0a.copyright /doc/vorbis/libvorbisenc2.copyright /usr/local/share/doc/ffmpeg/
 COPY --from=sbom /out/sbom.cdx.json /usr/local/share/divbast/sbom.cdx.json
 # The data directory, empty and uid 65532's, and not a VOLUME: a new named
 # volume mounted here takes its owner from it, so Lidarr can write to it.
