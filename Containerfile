@@ -13,8 +13,8 @@
 # the commit and checks nothing more: the full commit fixes the content, and
 # the version beside it is Azure's record of that build, which Renovate
 # writes into both lines in one change.
-ARG LIDARR_VERSION=4.0.0.5391
-ARG LIDARR_COMMIT=b1992136ea30f3307805cba9a59fe9831106aaa9
+ARG LIDARR_VERSION=4.0.0.5397
+ARG LIDARR_COMMIT=489f2caa5cc8de3caaf4a0700200f0931ff07468
 # The watch for Lidarr's first stable v4 release, which no build reads:
 # Renovate writes it on the line below once GitHub has a v4 release that is
 # not a pre-release, and test/stable's TestNoV4StableYet then fails, so the
