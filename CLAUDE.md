@@ -109,8 +109,9 @@ breaking change.
   contract's `Healthcheck` must match it
 - **Nothing listens but 8080.** The contract suite reads the kernel's socket
   tables and fails on any other TCP port a process in the container
-  listens on, and on any UDP socket one holds. `DOTNET_EnableDiagnostics=0`
-  keeps the runtime from opening its diagnostics socket
+  listens on, and on any unconnected UDP socket one holds, which anyone
+  could send to. `DOTNET_EnableDiagnostics=0` keeps the runtime from
+  opening its diagnostics socket
 - **One process, always, and it stops when told.** Lidarr is the
   ENTRYPOINT, so it is PID 1, and .NET handles SIGTERM there and reaps its
   children, `fpcalc` and a plugin's `ffmpeg` among them, so it needs no
