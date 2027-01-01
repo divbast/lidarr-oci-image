@@ -179,7 +179,7 @@ ARG RUNTIME_IMAGE
 RUN /tmp/runtime-major.sh /out/bin "${RUNTIME_IMAGE}"
 
 # The image's health probe, static and on the standard library alone.
-FROM dhi.io/golang:1.27.5-debian13-dev@sha256:0086fc9b82bbd5bc909684fbda23dbdbd7240afbd31ad81a64f6ed8d325968ed AS probe
+FROM dhi.io/golang:1.27.5-debian13-dev@sha256:fd55930bc912d95b622025d9b92fd194423fd4dcd41fe19c76cf23d1b8510313 AS probe
 ARG LIDARR_VERSION
 WORKDIR /src
 # The root module needs nothing from divbast/ci: the acceptance suite,
@@ -197,7 +197,7 @@ RUN CGO_ENABLED=0 GOFLAGS=-mod=readonly GOTOOLCHAIN=local \
 # ships. A new digest of the carrier is checked the same way. The check
 # reads each binary's dynamic section and its encoders, so it runs in the
 # Go -dev image the probe stage already pulls, which has readelf.
-FROM dhi.io/golang:1.27.5-debian13-dev@sha256:0086fc9b82bbd5bc909684fbda23dbdbd7240afbd31ad81a64f6ed8d325968ed AS ffmpeg
+FROM dhi.io/golang:1.27.5-debian13-dev@sha256:fd55930bc912d95b622025d9b92fd194423fd4dcd41fe19c76cf23d1b8510313 AS ffmpeg
 COPY --from=ghcr.io/divbast/ffmpeg:lidarr@sha256:4de743f01e9131164e02bd842918dc7369adea066d12880b63831cdadddff984 --chmod=0755 /bin/ffmpeg /bin/ffprobe /out/
 COPY test/ffmpeg-check.sh /tmp/ffmpeg-check.sh
 # ffmpeg answers as itself, is position-independent and bound at load, has
